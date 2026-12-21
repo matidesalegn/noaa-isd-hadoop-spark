@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://namenode:8020</value></property>
+  <property><name>hadoop.tmp.dir</name><value>/data/tmp</value></property>
+  <property><name>hadoop.http.staticuser.user</name><value>hadoop</value></property>
+  <property><name>io.compression.codecs</name>
+    <value>org.apache.hadoop.io.compress.GzipCodec,org.apache.hadoop.io.compress.DefaultCodec,org.apache.hadoop.io.compress.BZip2Codec</value></property>
+</configuration>

@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+        with:
+          args: check src tests mapreduce scripts
+      - name: shellcheck
+        run: shellcheck scripts/*.sh mapreduce/*.sh docker/hadoop/start.sh
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  # Bring up the real cluster (HDFS + YARN) and run the whole pipeline and the
+  # MapReduce job on a small slice of real NOAA data.
+  cluster-e2e:
+    runs-on: ubuntu-latest
+    needs: [unit]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Download a 300-station slice of 2024
+        run: python scripts/download_isd_lite.py --years 2024 --limit 300 --out data/landing/isd-lite
+      - name: Build and start the cluster
+        run: docker compose up -d --build --wait
+      - name: Ingest into HDFS
+        run: docker compose exec -T client scripts/hdfs_ingest.sh 2024
+      - name: Pipeline on YARN
+        run: docker compose exec -T client isd-pipeline all --years 2024
+      - name: MapReduce on YARN
+        run: docker compose exec -T client mapreduce/run_streaming.sh 2024 '0*'
+      - name: Check outputs
+        run: |
+          docker compose exec -T client hdfs dfs -ls -R /data/gold | head -20
+          docker compose exec -T client hdfs dfs -test -e /data/gold/country_monthly/_SUCCESS
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 200

@@ -1,0 +1,71 @@
+# Local Hadoop cluster: HDFS (1 NameNode, 2 DataNodes) + YARN (1 ResourceManager,
+# 2 NodeManagers) + history servers + an edge node that submits Spark/MapReduce jobs.
+# Sized for a 4-core / 16 GB machine: 4 vcores and 11 GB for YARN containers.
+name: isd-hadoop
+
+x-hadoop: &hadoop
+  build: {context: ., dockerfile: docker/Dockerfile}
+  image: isd-hadoop/hadoop-spark:local
+  restart: unless-stopped
+
+services:
+  namenode:
+    <<: *hadoop
+    command: ["namenode"]
+    hostname: namenode
+    volumes: [namenode:/data]
+    ports: ["9870:9870"]
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -safemode get | grep -q OFF"]
+      interval: 5s
+      retries: 40
+
+  datanode1: &datanode
+    <<: *hadoop
+    command: ["datanode"]
+    hostname: datanode1
+    volumes: [datanode1:/data]
+    depends_on: {namenode: {condition: service_started}}
+  datanode2:
+    <<: *datanode
+    hostname: datanode2
+    volumes: [datanode2:/data]
+
+  resourcemanager:
+    <<: *hadoop
+    command: ["resourcemanager"]
+    hostname: resourcemanager
+    ports: ["8088:8088"]
+    depends_on: {namenode: {condition: service_healthy}}
+
+  nodemanager1: &nodemanager
+    <<: *hadoop
+    command: ["nodemanager"]
+    hostname: nodemanager1
+    depends_on: {resourcemanager: {condition: service_started}}
+  nodemanager2:
+    <<: *nodemanager
+    hostname: nodemanager2
+
+  historyserver:
+    <<: *hadoop
+    command: ["historyserver"]
+    hostname: historyserver
+    ports: ["18080:18080", "19888:19888"]
+    depends_on: {namenode: {condition: service_healthy}}
+
+  # Edge node: `make shell`, `make ingest`, `make pipeline`, `make bench` run here.
+  client:
+    <<: *hadoop
+    command: ["client"]
+    hostname: client
+    depends_on: {namenode: {condition: service_healthy}}
+    volumes:
+      - ${LANDING_DIR:-./data/landing}:/landing:ro
+      - ./benchmarks/results:/app/benchmarks/results
+    ports: ["4040:4040"]
+
+volumes:
+  namenode:
+  datanode1:
+  datanode2:

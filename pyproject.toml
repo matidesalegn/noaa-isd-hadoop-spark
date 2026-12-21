@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isd-pipeline"
+version = "0.1.0"
+description = "NOAA ISD-Lite hourly weather at scale: HDFS + YARN + PySpark, with MapReduce and tuning benchmarks"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Matiwos Desalegn"}]
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pyspark>=4.1,<4.2", "pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+isd-pipeline = "isd_pipeline.cli:main"
+isd-bench = "isd_pipeline.bench:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "N"]
+ignore = ["S101", "N812"]  # asserts in tests; `F` for pyspark functions
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

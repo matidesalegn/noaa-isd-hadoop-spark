@@ -1,0 +1,152 @@
+{
+  "year": 2024,
+  "repeats": 2,
+  "rows": 73668019,
+  "started_at": "2026-12-21 01:55 UTC",
+  "cluster": "YARN, 2 executors x 2 cores x 3g, Spark 4.1.1, host x86_64",
+  "experiments": {
+    "small_files": [
+      {
+        "variant": "raw gzip text (13174 files, 695 MB)",
+        "median_s": 126.39,
+        "runs_s": [
+          135.04,
+          117.75
+        ]
+      },
+      {
+        "variant": "bronze parquet (7 files, 769 MB)",
+        "median_s": 42.31,
+        "runs_s": [
+          42.85,
+          41.77
+        ]
+      }
+    ],
+    "formats": [
+      {
+        "variant": "csv gzip",
+        "size_mb": 1006.1,
+        "files": 7,
+        "median_s": 31.47,
+        "runs_s": [
+          31.88,
+          31.06
+        ]
+      },
+      {
+        "variant": "parquet snappy",
+        "size_mb": 662.2,
+        "files": 7,
+        "median_s": 0.59,
+        "runs_s": [
+          0.67,
+          0.51
+        ]
+      },
+      {
+        "variant": "parquet zstd",
+        "size_mb": 590.9,
+        "files": 7,
+        "median_s": 0.34,
+        "runs_s": [
+          0.35,
+          0.33
+        ]
+      },
+      {
+        "variant": "orc zstd",
+        "size_mb": 739.3,
+        "files": 7,
+        "median_s": 1.7,
+        "runs_s": [
+          2.52,
+          0.87
+        ]
+      },
+      {
+        "variant": "parquet zstd, partitioned by month (pruned)",
+        "size_mb": 574.4,
+        "files": 12,
+        "median_s": 0.44,
+        "runs_s": [
+          0.42,
+          0.47
+        ]
+      }
+    ],
+    "join_strategy": [
+      {
+        "variant": "sort-merge join (broadcast disabled)",
+        "median_s": 32.93,
+        "runs_s": [
+          41.09,
+          24.77
+        ]
+      },
+      {
+        "variant": "broadcast hash join",
+        "median_s": 7.03,
+        "runs_s": [
+          7.34,
+          6.71
+        ]
+      }
+    ],
+    "aqe": [
+      {
+        "variant": "AQE off, 400 shuffle partitions",
+        "median_s": 11.24,
+        "runs_s": [
+          12.28,
+          10.2
+        ]
+      },
+      {
+        "variant": "AQE on, 400 shuffle partitions",
+        "median_s": 7.41,
+        "runs_s": [
+          7.39,
+          7.43
+        ]
+      }
+    ],
+    "skew": [
+      {
+        "variant": "shuffle join, no skew handling",
+        "median_s": 28.47,
+        "runs_s": [
+          30.05,
+          26.89
+        ],
+        "note": "largest key US = 30% of 73,399,306 rows that join to a station"
+      },
+      {
+        "variant": "AQE skew join",
+        "median_s": 26.72,
+        "runs_s": [
+          27.16,
+          26.28
+        ]
+      },
+      {
+        "variant": "manual salting (16 salts)",
+        "median_s": 24.91,
+        "runs_s": [
+          25.43,
+          24.39
+        ]
+      }
+    ],
+    "mapreduce_equivalent": [
+      {
+        "variant": "Spark on raw files 6*.gz (same input as the MapReduce job)",
+        "median_s": 13.44,
+        "runs_s": [
+          14.26,
+          12.62
+        ]
+      }
+    ]
+  }
+}

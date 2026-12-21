@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<configuration>
+  <property><name>dfs.namenode.name.dir</name><value>/data/nn</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>/data/dn</value></property>
+  <!-- two DataNodes in the local cluster, so two replicas -->
+  <property><name>dfs.replication</name><value>2</value></property>
+  <property><name>dfs.blocksize</name><value>134217728</value></property>
+  <property><name>dfs.permissions.enabled</name><value>false</value></property>
+  <property><name>dfs.namenode.datanode.registration.ip-hostname-check</name><value>false</value></property>
+  <property><name>dfs.client.use.datanode.hostname</name><value>true</value></property>
+  <property><name>dfs.datanode.use.datanode.hostname</name><value>true</value></property>
+  <property><name>dfs.webhdfs.enabled</name><value>true</value></property>
+  <property><name>dfs.namenode.safemode.extension</name><value>5000</value></property>
+</configuration>

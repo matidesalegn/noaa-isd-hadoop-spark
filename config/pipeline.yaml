@@ -1,0 +1,31 @@
+# All paths are on HDFS unless they start with file://.
+paths:
+  raw: hdfs:///data/raw/isd-lite            # station-year .gz files as published (small files)
+  metadata: hdfs:///data/raw/isd-metadata/isd-history.csv
+  bronze: hdfs:///data/bronze/isd_lite_lines
+  silver: hdfs:///data/silver/isd_hourly
+  stations: hdfs:///data/silver/isd_stations
+  gold: hdfs:///data/gold
+  quality: hdfs:///data/ops/dq_results
+
+bronze:
+  target_file_mb: 128          # match the HDFS block size
+
+silver:
+  # Plausible physical bounds after scaling; outside -> null + counted in quality report.
+  bounds:
+    air_temp_c: [-90.0, 57.0]      # world record is 56.7 C (Death Valley, 1913)
+    dew_point_c: [-90.0, 40.0]
+    sea_level_pressure_hpa: [850.0, 1090.0]
+    wind_speed_ms: [0.0, 90.0]
+    precip_1h_mm: [0.0, 400.0]
+  max_null_temp_ratio: 0.25     # error if more than 25% of hourly rows have no air temperature
+
+gold:
+  extreme_heat_c: 40.0
+  wet_bulb_danger_c: 28.0       # wet-bulb temperature where outdoor labour becomes dangerous
+  min_hours_per_day: 18         # completeness rule for a station-day
+  # ISD uses FIPS country codes (CTRY column of isd-history.csv)
+  africa: [AG, AO, BC, BN, BY, CD, CF, CG, CM, CN, CT, CV, DJ, EG, EK, ER, ET, GA, GB, GH,
+           GV, IV, KE, LI, LT, LY, MA, MI, ML, MO, MP, MR, MZ, NG, NI, OD, PU, RE, RW, SE,
+           SF, SG, SL, SO, SU, TO, TP, TS, TZ, UG, UV, WA, WZ, ZA, ZI]
