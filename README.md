@@ -6,6 +6,11 @@ and MapReduce side by side, small-file compaction, partitioned Parquet, and meas
 performance tuning. The gold layer includes an Africa heat-stress mart (extreme-heat and
 dangerous wet-bulb days per country and month).
 
+![Walkthrough](docs/images/walkthrough.gif)
+
+[Watch the 1080p walkthrough (MP4)](docs/video/walkthrough.mp4). It is a captioned slideshow made
+from saved benchmark results and figures from this README, not a screen recording.
+
 ```
 make up && make download-full YEARS="2023 2024" && make ingest pipeline YEARS="2023 2024"
 ```
