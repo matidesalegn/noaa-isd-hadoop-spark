@@ -117,8 +117,9 @@ is only one of a few running at once; on a wider cluster the straggler dominates
 - Data quality results appended to a Parquet table on HDFS; error checks stop the job.
 - Spark jars uploaded once to HDFS (`spark.yarn.archive`); event logs on HDFS for the
   history server; YARN log aggregation on.
-- Unit tests for parsing, derived variables, gold logic and the MapReduce mapper and reducer;
-  CI runs lint, unit tests and the whole cluster end to end on a slice of real data.
+- Unit tests for parsing, derived variables, gold logic and the MapReduce mapper and reducer,
+  passing locally. The CI workflow is set up to run lint, the unit tests and the whole cluster end
+  to end on a slice of real data; it has not run on GitHub yet.
 
 Design choices are explained in [docs/decisions.md](docs/decisions.md).
 
