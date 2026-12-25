@@ -12,7 +12,7 @@ bronze:
   target_file_mb: 128          # match the HDFS block size
 
 silver:
-  # Plausible physical bounds after scaling; outside -> null + counted in quality report.
+  # Plausible physical bounds after scaling; outside -> null, so they count as missing.
   bounds:
     air_temp_c: [-90.0, 57.0]      # world record is 56.7 C (Death Valley, 1913)
     dew_point_c: [-90.0, 40.0]

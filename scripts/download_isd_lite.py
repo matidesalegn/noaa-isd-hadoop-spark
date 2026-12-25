@@ -59,6 +59,18 @@ def list_year(year: int) -> list[tuple[str, int]]:
         token = m.group(1)
 
 
+def sample(keys: list[tuple[str, int]], limit: int) -> list[tuple[str, int]]:
+    """`limit` files spread evenly over the sorted list, the same ones on every run.
+
+    Station ids follow WMO blocks, so the first few hundred are mostly in northern Europe. An even
+    spread keeps every region, including block 6 (Africa), which the MapReduce job reads.
+    """
+    keys = sorted(keys)
+    if not limit or limit >= len(keys):
+        return keys
+    return [keys[i * len(keys) // limit] for i in range(limit)]
+
+
 def fetch(key: str, size: int, out_dir: Path) -> int:
     year = key.split("/")[2]
     target = out_dir / f"year={year}" / Path(key).name
@@ -78,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--years", type=int, nargs="+", required=True)
     p.add_argument("--out", type=Path, default=Path("data/landing/isd-lite"))
-    p.add_argument("--limit", type=int, default=0, help="max files per year (0 = all)")
+    p.add_argument("--limit", type=int, default=0, help="files per year, spread over all stations (0 = all)")
     p.add_argument("--workers", type=int, default=32)
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -91,9 +103,7 @@ def main(argv: list[str] | None = None) -> int:
 
     todo: list[tuple[str, int]] = []
     for year in args.years:
-        keys = sorted(list_year(year))
-        if args.limit:
-            keys = keys[: args.limit]
+        keys = sample(list_year(year), args.limit)
         log.info("year %s: %d files, %.1f MB", year, len(keys), sum(s for _, s in keys) / 1e6)
         todo += keys
 

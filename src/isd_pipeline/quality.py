@@ -49,6 +49,15 @@ def all_true(df: DataFrame, dataset: str, column: str, severity: str = "error") 
     return Result(dataset, f"all_true({column})", bad == 0, bad, 0, severity)
 
 
+def lines_without_a_row(raw: DataFrame, dataset: str, rows: int) -> Result:
+    """Raw lines that gave no row, for any reason: wrong column count, impossible date, repeated hour.
+
+    Counting Parquet rows reads file footers only, so this costs next to nothing.
+    """
+    missing = raw.count() - rows
+    return Result(dataset, "lines_without_a_row", missing == 0, missing, 0, severity="warn")
+
+
 def record(spark: SparkSession, results: list[Result], path: str, run_id: str) -> None:
     for r in results:
         r.run_id = run_id

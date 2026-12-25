@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copy downloaded ISD-Lite files from the landing folder into HDFS, one year at a time.
-# Idempotent: a year whose file count already matches is skipped; otherwise the year is
+# Idempotent: a year whose file count and total size already match is skipped (NOAA extends the
+# files of the current year, so the count alone would hide new data); otherwise the year is
 # staged in a temp dir and swapped in with a rename, so readers never see half a year.
 # Usage (on the edge node): scripts/hdfs_ingest.sh 2023 2024
 set -euo pipefail
@@ -21,8 +22,9 @@ fi
 for year in "$@"; do
   src="$LANDING/isd-lite/year=$year"
   local_n=$(find "$src" -name '*.gz' | wc -l)
-  hdfs_n=$(hdfs dfs -count "$RAW/year=$year" 2>/dev/null | awk '{print $2}' || echo 0)
-  if [ "$local_n" -gt 0 ] && [ "$local_n" = "$hdfs_n" ]; then
+  local_bytes=$(find "$src" -name '*.gz' -printf '%s\n' | awk '{n += $1} END {print n + 0}')
+  read -r hdfs_n hdfs_bytes < <(hdfs dfs -count "$RAW/year=$year" 2>/dev/null | awk '{print $2, $3}' || true; echo "0 0")
+  if [ "$local_n" -gt 0 ] && [ "$local_n $local_bytes" = "$hdfs_n $hdfs_bytes" ]; then
     echo "year $year: $hdfs_n files already in HDFS, skipping"; continue
   fi
   echo "year $year: uploading $local_n files"

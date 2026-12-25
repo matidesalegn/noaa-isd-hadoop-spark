@@ -26,10 +26,10 @@ status:  ## HDFS and YARN health
 	$(EDGE) hdfs dfsadmin -report | head -20
 	$(EDGE) yarn node -list
 
-download-sample:  ## 500 station files of 2024 (~30 MB), for a quick run
+download-sample:  ## 500 station files of 2024 from all regions (~30 MB)
 	python3 scripts/download_isd_lite.py --years 2024 --limit 500 --out data/landing/isd-lite
 
-download-full:  ## Every station, YEARS (about 700 MB and 110M rows per year)
+download-full:  ## Every station, YEARS (about 700 MB and 74M rows per year)
 	python3 scripts/download_isd_lite.py --years $(YEARS) --out data/landing/isd-lite
 
 ingest:  ## Copy landing files into HDFS (idempotent per year)

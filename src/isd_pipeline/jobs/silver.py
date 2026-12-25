@@ -47,6 +47,7 @@ def run(spark: SparkSession, cfg: dict, years: list[int], run_id: str) -> None:
     dq.record(spark, [
         dq.min_rows(written, "silver", 1, total=total),
         dq.Result("silver", "unparseable_lines", n_bad == 0, n_bad, 0, severity="warn"),
+        dq.lines_without_a_row(bronze, "silver", total),
         dq.null_ratio(written, "silver", "air_temp_c", cfg["silver"]["max_null_temp_ratio"], total=total),
         dq.unique(written.select("station_id", "obs_ts"), "silver", ["station_id", "obs_ts"]),
     ], cfg["paths"]["quality"], run_id)

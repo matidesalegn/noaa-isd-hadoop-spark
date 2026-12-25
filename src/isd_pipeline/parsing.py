@@ -60,7 +60,7 @@ def cols_int(name: str) -> Column:
 
 
 def apply_bounds(df: DataFrame, bounds: Mapping[str, tuple[float, float]]) -> DataFrame:
-    """Null out physically impossible values (and count them via quality checks upstream)."""
+    """Null out physically impossible values. They count as missing in the null_ratio check."""
     for col, (lo, hi) in bounds.items():
         df = df.withColumn(col, F.when(F.col(col).between(lo, hi), F.col(col)))
     return df
