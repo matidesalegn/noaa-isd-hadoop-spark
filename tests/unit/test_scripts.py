@@ -59,5 +59,11 @@ def test_ingest_skips_a_year_only_when_nothing_changed(tmp_path, in_hdfs, upload
 
 def test_yarn_site_sets_nothing_the_scheduler_file_overrides():
     # capacity-scheduler.xml is loaded after yarn-site.xml, so these settings would have no effect here.
-    conf = ROOT / "docker" / "hadoop" / "conf"
-    assert "<name>yarn.scheduler.capacity." not in (conf / "yarn-site.xml").read_text()
+    # The image has no docker/ folder: there the file is where Hadoop reads it, in HADOOP_CONF_DIR.
+    folders = [ROOT / "docker" / "hadoop" / "conf", Path(os.environ.get("HADOOP_CONF_DIR", "/nonexistent"))]
+    found = [f / "yarn-site.xml" for f in folders if (f / "yarn-site.xml").exists()]
+    if not found:
+        pytest.skip("no yarn-site.xml in the repository or in HADOOP_CONF_DIR")
+    text = found[0].read_text()
+    assert "<name>yarn.resourcemanager.hostname</name>" in text  # this project's file, not Hadoop's empty default
+    assert "<name>yarn.scheduler.capacity." not in text
