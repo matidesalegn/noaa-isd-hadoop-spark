@@ -2,15 +2,15 @@
 <configuration>
   <property><name>yarn.resourcemanager.hostname</name><value>resourcemanager</value></property>
   <property><name>yarn.nodemanager.aux-services</name><value>mapreduce_shuffle</value></property>
-  <!-- Each NodeManager offers 2 vcores / 5 GB; sized for a 4-core, 16 GB laptop. -->
+  <!-- Each NodeManager offers 5.5 GB; sized for a 4-core, 16 GB laptop. YARN places containers by
+       memory only here: Hadoop's own capacity-scheduler.xml sets DefaultResourceCalculator, and it is
+       read after this file. The vcores below are reported, not enforced. That is wanted: two 2-core
+       executors plus the application master would need 5 of the 4 vcores. -->
   <property><name>yarn.nodemanager.resource.cpu-vcores</name><value>2</value></property>
   <property><name>yarn.nodemanager.resource.memory-mb</name><value>5632</value></property>
   <property><name>yarn.scheduler.minimum-allocation-mb</name><value>512</value></property>
   <property><name>yarn.scheduler.maximum-allocation-mb</name><value>5632</value></property>
   <property><name>yarn.nodemanager.vmem-check-enabled</name><value>false</value></property>
-  <!-- Count vcores, not just memory, when placing containers. -->
-  <property><name>yarn.scheduler.capacity.resource-calculator</name>
-    <value>org.apache.hadoop.yarn.util.resource.DominantResourceCalculator</value></property>
   <property><name>yarn.nodemanager.env-whitelist</name>
     <value>JAVA_HOME,HADOOP_COMMON_HOME,HADOOP_HDFS_HOME,HADOOP_CONF_DIR,CLASSPATH_PREPEND_DISTCACHE,HADOOP_YARN_HOME,HADOOP_HOME,PATH,LANG,TZ,HADOOP_MAPRED_HOME</value></property>
   <property><name>yarn.log-aggregation-enable</name><value>true</value></property>

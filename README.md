@@ -21,7 +21,7 @@ make up && make download-full YEARS="2023 2024" && make ingest pipeline YEARS="2
 flowchart LR
   S3[NOAA ISD-Lite on AWS<br/>13k gzip files per year] -->|download_isd_lite.py| L[landing]
   L -->|hdfs_ingest.sh<br/>staged + atomic rename| RAW[(HDFS raw<br/>small files)]
-  subgraph YARN[YARN: 2 NodeManagers x 2 vcores x 5.5 GB]
+  subgraph YARN[YARN: 2 NodeManagers x 5.5 GB, 4 cores in all]
     B[bronze<br/>compaction to 128 MB Parquet]
     SV[silver<br/>typed hourly, year/month partitions]
     G[gold<br/>station-day, country-month,<br/>Africa heat stress]
@@ -43,7 +43,7 @@ flowchart LR
 | namenode | HDFS metadata | http://localhost:9870 |
 | datanode1, datanode2 | HDFS blocks (replication 2) | |
 | resourcemanager | YARN scheduler | http://localhost:8088 |
-| nodemanager1, nodemanager2 | YARN containers, 2 vcores and 5.5 GB each | |
+| nodemanager1, nodemanager2 | YARN containers, 5.5 GB each, placed by memory | |
 | historyserver | Spark history (event logs on HDFS) + MapReduce job history | http://localhost:18080 |
 | client | edge node: `hdfs`, `spark-submit`, `mapred streaming` | |
 
@@ -74,8 +74,9 @@ Streaming, straight from the raw gzip files of the 1,003 African stations (WMO b
 | Spark (same input, same result) | 1,003 files | 13.4 s |
 
 The MapReduce job spent 10,500 task-seconds in its 1,003 map tasks, about 10 seconds each,
-almost all of it starting a JVM and a Python process for a 32 KB file. That is the
-small-files problem in one number. The raw output also surfaced 59 to 60 °C readings at
+almost all of it starting a JVM and a Python process for a 32 KB file. YARN places
+containers by memory here, so about six or seven of them shared the 4 cores at a time. That is
+the small-files problem in one number. The raw output also surfaced 59 to 60 °C readings at
 South African stations, so silver now nulls anything above 57 °C (the world record is 56.7 °C).
 
 ### Tuning experiments
@@ -134,13 +135,13 @@ Needs Docker with Compose, 4 cores and about 12 GB of free memory.
 
 ```bash
 make build up                      # HDFS + YARN + history servers + edge node
-make download-sample               # 500 station files of 2024 (~30 MB)
+make download-sample               # 500 station files of 2024 (~30 MB), spread over the world
 make ingest pipeline YEARS=2024
 make mapreduce YEARS=2024          # Hadoop Streaming on African stations (WMO block 6)
 make bench YEARS=2024              # tuning experiments -> benchmarks/results/
 ```
 
-Full scale: `make download-full YEARS="2015 2016 ... 2025"` (about 110M rows a year), then
+Full scale: `make download-full YEARS="2015 2016 ... 2025"` (about 74M rows a year), then
 `make ingest pipeline` with the same years.
 
 ## Project layout
