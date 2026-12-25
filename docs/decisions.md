@@ -47,8 +47,9 @@ and time inside each file, so station and time filters skip most row groups.
 
 Spark 4 enables ANSI SQL, where a bad cast or an out-of-range array index fails the job. The
 parser uses `try_cast`, `get` and `try_make_timestamp`, flags malformed lines (`parse_ok`),
-nulls physically impossible values, and counts both in the quality report instead of
-crashing on one bad line in 150 million.
+and nulls physically impossible values instead of crashing on one bad line in 150 million. The
+quality report counts malformed lines, lines that gave no row for any reason, and hours without
+a temperature (which includes the impossible ones).
 
 ## 7. Derived variables a climate analyst would ask for
 
